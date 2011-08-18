@@ -27,13 +27,14 @@ It's important that this be placed somewhere accessible from Javascript, but inv
 }}}
 
 This token value:
- - is URL safe, and should not be further escaped or encoded
- - must be passed in &token=HERE for every command
- - for painful reasons can occur no later than the position after the "action" or "list" parameter 
- - can be retrieved from /gui/token.html at any time (while authenticated)
- - works forever on the same HTTP connection
- - works for 30 minutes after creation for any connection except:
- - is invalidated when uTorrent is restarted
+* is URL safe, and should not be further escaped or encoded
+* must be passed in &token=HERE for every command
+* for painful reasons can occur no later than the position after the "action" or "list" parameter 
+* can be retrieved from /gui/token.html at any time (while authenticated)
+* works forever on the same HTTP connection
+* works for 30 minutes after creation for any connection except:
+* is invalidated when uTorrent is restarted
+
 
 Ok:
 http://localhost:1234/gui/?list=1&token=PF6L4VWuwWvyzYNh6Bng7ZeQxLOSG4f5zA-7sK78bSqNjN4J7wZYXrLDUgA
