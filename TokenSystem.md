@@ -31,7 +31,7 @@ This token value:
 * works for 30 minutes after creation for any connection except:
 * is invalidated when uTorrent is restarted
 
-
+## Examples
 Ok:
 http://localhost:1234/gui/?list=1&token=PF6L4VWuwWvyzYNh6Bng7ZeQxLOSG4f5zA-7sK78bSqNjN4J7wZYXrLDUgA
 
