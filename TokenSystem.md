@@ -15,9 +15,8 @@ and users that view that site, who have logged in to their webui recently from t
 I am open to new ideas, but here's what I have:
 
 index.html includes somewhere in it, ##TOKEN##, for example:
-{{{
+
 <div id='token' style='display:none;'>##TOKEN##</div>
-}}}
 
 It's important that this be placed somewhere accessible from Javascript, but invisible to the user. uTorrent will replace ##TOKEN## when it sends the file, with an opaque token value:
 
