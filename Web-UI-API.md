@@ -1,46 +1,47 @@
 **_NOTE_**_: The following pieces of information are subject to change as the Web UI undergoes continued development. Already, several changes to the returned JSON have been proposed to the developers, so keep an eye out!_
 
+> So um... I'm finding it annoying to flip through the Web UI forum looking for all the documentation on the stuff returned by µTorrent via specific URLs, so I'm just gonna list 'em all here in one place. If someone finds anything missing, feel free to post a new thread on your findings, and I'll incorporate it here. Or if Directrix ever gets around to it, edit this post/thread directly :P  
+> 
+> For the curious, this thread is locked to keep it consistent and clean of discussions. It's here purely for reference. :stuck_out_tongue:
+
 * * *
 
-So um... I'm finding it annoying to flip through the Web UI forum looking for all the documentation on the stuff returned by µTorrent via specific URLs, so I'm just gonna list 'em all here in one place. If someone finds anything missing, feel free to post a new thread on your findings, and I'll incorporate it here. Or if Directrix ever gets around to it, edit this post/thread directly ![:P](https://d1hzrv37chit31.cloudfront.net/emoticons/default_tongue.png)
+# **Table of Contents**
 
-For the curious, this thread is locked to keep it consistent and clean of discussions. It's here purely for reference.
+1. [**Notes**](#notes)
+2. [**Settings**](#settings)
+    - [**Changing Settings**](#changing-settings)
+3. [**Torrent/Labels List**](#torrentlabels-list)
+4. [**Files List**](#files-list)
+5. [**Torrent Job Properties**](#torrent-job-properties)
+    - [**Changing Properties**](#changing-properties)
+    - [**Changing Labels**](#changing-labels)
+6. [**Actions**](#actions)
 
-- [**NOTES**](#notes)
+* * *
 
-- [**SETTINGS**](#settings)
+## Notes:
 
-- [**TORRENT/LABELS LIST**](#torrentlabels-list)
+- Unless otherwise noted, these APIs are called using HTTP GET.
 
-- [**FILES LIST**](#files-list)
+- A [**token authentication**](https://github.com/bittorrent/webui/wiki/TokenSystem) system was implemented in µTorrent in more recent versions to prevent cross-site request forgeries (CSRF).  
+Going forward, all developers creating applications that use the WebUI backend should remember to implement support for this system if at all possible, as the application will otherwise fail if the user has `webui.token_auth` enabled.  
+**DO NOT IGNORE THE TOKEN AUTHENTICATION SYSTEM** just for personal convenience.
 
-- [**TORRENT JOB PROPERTIES**](#torrent-job-properties)
+- **`&action=[SOME ACTION]`** requests that modify state (like `stop`/`start`/`setprops`), cannot be made by the guest account.  
+As well, `getsettings` cannot be cannot be used by the guest account.
 
-- [**ACTIONS**](#actions)
+- If multiple hashes are accepted by a command, the hashes can be chained together like so:  
+`http://[IP]:[PORT]/gui/?action=[ACTION]&hash=[TORRENT HASH 1]&hash=[TORRENT HASH 2]...&hash=[TORRENT HASH n]`
 
-##NOTES:
+- When setting boolean values either by `&action=setsetting` or `&action=setprops`, the **integer equivalent value** should be sent as the value parameter rather than a string indicating `true` or `false`.  
+That is, if you wish to set a boolean value to true, then the value sent to the WebUI backend should be 1\. If you wish to set a boolean value to false, a 0 should be sent to the backend.[/li]
 
-[ul]
-
-[li]Unless otherwise noted, these APIs are called using HTTP GET.[/li]
-
-[li]A [**token authentication**](http://trac.utorrent.com/trac/wiki/TokenSystem) system was implemented in µTorrent in more recent versions to prevent cross-site request forgeries (CSRF). Going forward, all developers creating applications that use the WebUI backend should remember to implement support for this system if at all possible, as the application will otherwise fail if the user has webui.token_auth enabled. **DO NOT IGNORE THE TOKEN AUTHENTICATION SYSTEM** just for personal convenience.[/li]
-
-[li]**&action=[sOME ACTION]** requests that modify state (like stop/start/setprops), cannot be made by the guest account. As well, getsettings cannot be cannot be used by the guest account.[/li]
-
-[li]If multiple hashes are accepted by a command, the hashes can be chained together like so:
-
-_http://[iP]:[PORT]/gui/?action=[ACTION]_**_&hash=[TORRENT HASH 1]_****_&hash=[TORRENT HASH 2]_****_&..._**[/li]
-
-[li]When setting boolean values either by **&action=setsetting** or **&action=setprops**, the integer equivalent value should be sent as the value parameter rather than a string indicating "true" or "false". That is, if you wish to set a boolean value to true, then the value sent to the WebUI backend should be 1\. If you wish to set a boolean value to false, a 0 should be sent to the backend.[/li]
-
-[/ul]
-
-##Settings:
+## Settings:
 
 _http://[iP]:[PORT]/gui/_**_?action=getsettings_**
 
-> [ ](#) Quote {
+> {
 > 
 > "build": **BUILD NUMBER** (_integer_),
 > 
@@ -64,17 +65,26 @@ _http://[iP]:[PORT]/gui/_**_?action=getsettings_**
 
 * **TYPE**: The TYPE is an integer value that indicates what type of data is enclosed within the VALUE string. The following is a list of the possible TYPEs and what VALUE type it corresponds to:
 
-<pre class="ipsCode">0 = Integer1 = Boolean2 = String</pre>
+```ini
+0 = Integer
+1 = Boolean
+2 = String
+```
 
 **OPTIONS**: I would love to list every single one, but it's a bit much to be listing. Maybe another time? The option names are generally self-explanatory anyhow. For now, I guess I'll just list the more interesting ones:
 
-<pre class="ipsCode">max_dl_rate: The global download rate limitmax_ul_rate: The global upload rate limit</pre>
+```ini
+max_dl_rate: The global download rate limit
+max_ul_rate: The global upload rate limit
+```
 
 Right. Short list.
 
+<!--
 **Edit**: You'll find a nearly-complete list of settings **here**.
+-->
 
-**CHANGING SETTINGS**:
+### Changing settings:
 
 _http://[iP]:[PORT]/gui/_**_?action=setsetting_****_&s=[sETTING]_****_&v=[VALUE]_**
 
@@ -86,11 +96,11 @@ _http://[iP]:[PORT]/gui/_**_?action=setsetting_****_&s=max_ul_rate&v=10_****_&s=
 
 This will set the global upload rate limit to 10 KiB/s and the global download rate limit to 40 KiB/s.
 
-##Torrent/Labels List:
+## Torrent/Labels List:
 
 _http://[iP]:[PORT]/gui/_**_?list=1_**
 
-> [ ](#) Quote {
+> {
 > 
 > "build": **BUILD NUMBER** (_integer_),
 > 
@@ -162,13 +172,22 @@ _http://[iP]:[PORT]/gui/_**_?list=1_**
 
 * **STATUS**: The STATUS is a bitwise value, which is obtained by adding up the different values for corresponding statuses:
 
-<pre class="ipsCode">1 = Started2 = Checking4 = Start after check8 = Checked16 = Error32 = Paused64 = Queued128 = Loaded</pre>
+```ini
+  1 = Started
+  2 = Checking
+  4 = Start after check
+  8 = Checked
+ 16 = Error
+ 32 = Paused
+ 64 = Queued
+128 = Loaded
+```
 
 For example, if a torrent job has a status of 201 = 128 + 64 + 8 + 1, then it is loaded, queued, checked, and started. A bitwise AND operator should be used to determine whether the given STATUS contains a particular status.
 
 ** **CACHE ID**: The CACHE ID is a number randomly generated by µTorrent for the given data. By asking µTorrent for the torrent list using _http://[iP]:[PORT]/gui/_**_?list=1_****_&cid=[CACHE ID]_**, µTorrent will send only the items that have changed since it sent the torrent list with the corresponding CACHE ID. This is used for minimizing bandwidth usage and simplifying parsing of the output by decreasing the amount of data sent by µTorrent each time. When a CACHE ID is sent to µTorrent, two new dictionary keys replace "torrents," and the returned JSON will look as follows:
 
-> [ ](#) Quote {
+> {
 > 
 > "build": **BUILD NUMBER** (_integer_),
 > 
@@ -258,11 +277,11 @@ http://forum.utorrent.com/viewtopic.php?pid=212891#p212891 (Pleh's partial torre
 
 http://forum.utorrent.com/viewtopic.php?pid=258830#p258830 (Ryan Norton's remaining torrent status values list)
 
-##Files List:
+## Files List:
 
 _http://[iP]:[PORT]/gui/_**_?action=getfiles_****_&hash=[TORRENT HASH]_**
 
-> [ ](#) Quote {
+> {
 > 
 > "build": **BUILD NUMBER** (_integer_),
 > 
@@ -294,15 +313,20 @@ _http://[iP]:[PORT]/gui/_**_?action=getfiles_****_&hash=[TORRENT HASH]_**
 
 * **PRIORITY**: The PRIORITY is an integer value that indicates the file's priority. The following is a list of the possible PRIORITY values and what priority it corresponds to:
 
-<pre class="ipsCode">0 = Don't Download1 = Low Priority2 = Normal Priority3 = High Priority</pre>
+```
+0 = Don't Download
+1 = Low Priority
+2 = Normal Priority
+3 = High Priority
+```
 
 It is possible to send multiple hashes to µTorrent by stringing one hash GET variable after another (**_?action=getfiles_****_&hash=[TORRENT HASH 1]_****_&hash=[TORRENT HASH 2]_****_&hash=..._**), but µTorrent will send multiple "files" key/value pairs in its JSON output (each formatted exactly as described above). I guess this behavior might be useful for people who want to preload file lists.
 
-##Torrent Job Properties:
+## Torrent Job Properties:
 
 _http://[iP]:[PORT]/gui/_**_?action=getprops_****_&hash=[TORRENT HASH]_**
 
-> [ ](#) Quote {
+> {
 > 
 > "build": **BUILD NUMBER** (_integer_),
 > 
@@ -342,11 +366,15 @@ _http://[iP]:[PORT]/gui/_**_?action=getprops_****_&hash=[TORRENT HASH]_**
 
 ** **INITIAL SEEDING**/**USE DHT**/**USE PEX**/**OVERRIDE QUEUEING**: These options are integer values that indicate their states. The following is a list of the possible values and what state it corresponds to:
 
-<pre class="ipsCode">-1 = Not allowed0 = Disabled1 = Enabled</pre>
+```ini
+-1 = Not allowed
+ 0 = Disabled
+ 1 = Enabled
+```
 
 *** **SEEDING TIME**: This is an integer representing the minimum amount of time (in seconds) that µTorrent should continue to seed after it has finished downloading the torrent. This value being set to **0** (zero) is equivalent to the seeding time being set to "(Ignore)".
 
-**CHANGING PROPERTIES**:
+### Changing properties:
 
 _http://[iP]:[PORT]/gui/_**_?action=setprops_****_&hash=[TORRENT HASH]_****_&s=[PROPERTY]_****_&v=[VALUE]_**
 
@@ -358,13 +386,13 @@ _http://[iP]:[PORT]/gui/_**_?action=setprops_****_&hash=[TORRENT HASH 1]&s=ulrat
 
 This will set the torrent with **[TORRENT HASH 1]** to have an upload rate limit of 10 KiB/s and a download rate of 20 KiB/s, while simultaneously setting the torrent with **[TORRENT HASH 2]** to have 4 upload slots.
 
-**CHANGING LABELS**:
+### Changing labels:
 
 _http://[iP]:[PORT]/gui/_**_?action=setprops_****_&hash=[TORRENT HASH]_****_&s=label_****_&v=[VALUE]_**
 
 This action is specially documented because the label isn't returned in getprops (so changing labels is not obvious).
 
-##Actions:
+## Actions:
 
 * * *
 
@@ -438,7 +466,7 @@ _http://[iP]:[PORT]/gui/_**_?action=queueup_****_&hash=[TORRENT HASH]_**
 
 This action tells µTorrent to move the specified torrent one position up the queue.
 
-> [ ](#) Quote **Remarks**:
+> **Remarks**:
 > 
 > Multiple hashes may be strung together to change torrent queue order in batches, but the order in which the queue order changes are applied is the order in which the hashes are listed as GET parameters. As an example, see the following:
 > 
